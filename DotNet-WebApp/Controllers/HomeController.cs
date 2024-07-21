@@ -23,6 +23,21 @@ public class HomeController : Controller
         return View();
     }
 
+
+    public IActionResult Page1(){
+        return View();
+    }
+
+    public IActionResult Page2(){
+        return View();
+    }
+
+    public IActionResult Page3(){
+        return View();
+    }
+
+
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
