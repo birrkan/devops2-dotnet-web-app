@@ -1,0 +1,54 @@
+@model DotNet_WebApp.Models.Note
+
+@{
+    ViewData["Title"] = "Page 1";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome To Birkan's Music!! You can find something for yourself here.</h1>
+</div>
+
+
+@* artist profile *@
+<iframe style="border-radius:12px" 
+    src="https://open.spotify.com/embed/artist/69ztXwj04GkwCsaeIOPlfj?utm_source=generator" 
+    width="100%" height="352" frameBorder="0" allowfullscreen="" 
+    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+    loading="lazy">
+</iframe>
+
+
+@* write note *@
+<form asp-action="Page1" method="post">
+    <div class="form-group">
+        <label asp-for="Text" class="control-label"></label>
+        <input asp-for="Text" class="form-control" />
+        <span asp-validation-for="Text" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <input type="submit" value="Save" class="btn btn-primary" />
+    </div>
+</form>
+
+
+@* view notes *@
+<h2>Notes</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Text</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var note in ViewBag.Notes)
+        {
+            <tr>
+                <td>@note.Text</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
