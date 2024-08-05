@@ -1,4 +1,3 @@
-# export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
 image: 
   name: bentolor/docker-dind-awscli
 
@@ -14,73 +13,38 @@ variables:
   TF_VAR_repository_read_write_access_arns: "[\"$REPOSITORY_READ_WRITE_ACCESS_ARNS\"]"
 
 before_script:
-  - pwd
-  - ls
+  - echo "Fetching credentials from AWS Parameter Store"
+  - export ECR_REPO_URL=$(aws ssm get-parameter --name "/myapp/dev/ecr/repo_url" --with-decryption --query "Parameter.Value" --output text)
+  - export DB_INSTANCE_ADDRESS=$(aws ssm get-parameter --name "/myapp/dev/db/db_instance_address" --with-decryption --query "Parameter.Value" --output text)
+  - export ECS_CLUSTER_ARN=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_cluster_arn" --with-decryption --query "Parameter.Value" --output text)
+  - export ECS_SERVICE_NAME=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_service_name" --with-decryption --query "Parameter.Value" --output text)
+  - export ALB_DNS_NAME=$(aws ssm get-parameter --name "/myapp/dev/alb/alb_dns_name" --with-decryption --query "Parameter.Value" --output text)
+  - export ECS_CLUSTER_NAME=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_cluster_name" --with-decryption --query "Parameter.Value" --output text)
+  - export ECS_TASK_FAMILY=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_task_family" --with-decryption --query "Parameter.Value" --output text)
 
-# .infra-up:
-#   stage: infra-setup
-#   script:
-#     - cd environments/$ENV/01-infra-network
-#     - terraform init
-#     - terraform validate
-#     - terraform plan
-#     - terraform apply -auto-approve
-#     #######
-#     - cd ../02-infra-compute
-#     - terraform init
-#     - terraform validate
-#     - terraform plan
-#     - terraform apply -auto-approve
-#     #######
-#     - cd ../03-infra-storage
-#     - terraform init
-#     - terraform validate
-#     - terraform plan
-#     - terraform apply -auto-approve
- 
-# infra-up-dev:
-#   extends: .infra-up
-#   variables:
-#     ENV: "dev"
-#   only:
-#     - dev
+  - export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
 
-# infra-up-prod:
-#   extends: .infra-up
-#   variables:
-#     ENV: "prod"
-#   needs: []
-#   when: manual
-#   only:
-#     - main
+build:
+  stage: build
+  script:
+    - echo "Building Docker image"
+    - docker build -t $ECR_REPO_URL:$IMAGE_TAG .
+    - docker tag $ECR_REPO_URL:$IMAGE_TAG $ECR_REPO_URL:latest
+    - docker push $ECR_REPO_URL:$IMAGE_TAG
+    - docker push $ECR_REPO_URL:latest
 
-# .infra-down:
-#   stage: infra-takedown
-#   script:
-#     - cd environments/$ENV/03-infra-storage
-#     - terraform init
-#     - terraform destroy -auto-approve
-#     #######
-#     - cd ../02-infra-compute
-#     - terraform init
-#     - terraform destroy -auto-approve
-#     #######
-#     - cd ../01-infra-network
-#     - terraform init
-#     - terraform destroy -auto-approve
-#   needs: []
-#   when: manual
+test:
+  stage: test
+  script:
+    - echo "Running smoke tests"
+    - docker run --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
 
-# infra-down-dev:
-#   extends: .infra-down
-#   variables:
-#     ENV: "dev"
-#   only:
-#     - dev
-
-# infra-down-prod:
-#   extends: .infra-down
-#   variables:
-#     ENV: "prod"
-#   only:
-#     - main
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploying to ECS"
+    - NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
+    - UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq --arg IMAGE "$ECR_REPO_URL:latest" '.taskDefinition | .containerDefinitions[0].image=$IMAGE | del(.status, .revision, .taskDefinitionArn, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
+    - echo "$UPDATED_TASK_DEF" > updated-task-def.json
+    - aws ecs register-task-definition --cli-input-json file://updated-task-def.json
+    - aws ecs update-service --cluster $ECS_CLUSTER_NAME --service $ECS_SERVICE_NAME --force-new-deployment
