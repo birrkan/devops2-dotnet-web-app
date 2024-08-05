@@ -1,5 +1,8 @@
-image: 
-  name: bentolor/docker-dind-awscli
+default:
+  image: 
+    name: bentolor/docker-dind-awscli
+  services:
+    - docker:24.0.5-dind
 
 stages:
   - build
