@@ -1,0 +1,86 @@
+# export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
+image: 
+  name: bentolor/docker-dind-awscli
+
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+  AWS_DEFAULT_REGION: "$AWS_DEFAULT_REGION"
+  TF_VAR_db_password: "$DB_PASSWORD"
+  TF_VAR_repository_read_write_access_arns: "[\"$REPOSITORY_READ_WRITE_ACCESS_ARNS\"]"
+
+before_script:
+  - pwd
+  - ls
+
+# .infra-up:
+#   stage: infra-setup
+#   script:
+#     - cd environments/$ENV/01-infra-network
+#     - terraform init
+#     - terraform validate
+#     - terraform plan
+#     - terraform apply -auto-approve
+#     #######
+#     - cd ../02-infra-compute
+#     - terraform init
+#     - terraform validate
+#     - terraform plan
+#     - terraform apply -auto-approve
+#     #######
+#     - cd ../03-infra-storage
+#     - terraform init
+#     - terraform validate
+#     - terraform plan
+#     - terraform apply -auto-approve
+ 
+# infra-up-dev:
+#   extends: .infra-up
+#   variables:
+#     ENV: "dev"
+#   only:
+#     - dev
+
+# infra-up-prod:
+#   extends: .infra-up
+#   variables:
+#     ENV: "prod"
+#   needs: []
+#   when: manual
+#   only:
+#     - main
+
+# .infra-down:
+#   stage: infra-takedown
+#   script:
+#     - cd environments/$ENV/03-infra-storage
+#     - terraform init
+#     - terraform destroy -auto-approve
+#     #######
+#     - cd ../02-infra-compute
+#     - terraform init
+#     - terraform destroy -auto-approve
+#     #######
+#     - cd ../01-infra-network
+#     - terraform init
+#     - terraform destroy -auto-approve
+#   needs: []
+#   when: manual
+
+# infra-down-dev:
+#   extends: .infra-down
+#   variables:
+#     ENV: "dev"
+#   only:
+#     - dev
+
+# infra-down-prod:
+#   extends: .infra-down
+#   variables:
+#     ENV: "prod"
+#   only:
+#     - main
