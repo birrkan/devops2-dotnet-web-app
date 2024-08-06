@@ -28,6 +28,8 @@ before_script:
   - export ECS_TASK_FAMILY=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_task_family" --with-decryption --query "Parameter.Value" --output text)
 
   - export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
+  - echo "lets see whats going wrong"
+  - wait 3000
 
 build:
   stage: build
