@@ -29,7 +29,7 @@ before_script:
 
   - export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
   - echo "lets see whats going wrong"
-  - wait 3000
+  - sleep 3000
 
 build:
   stage: build
