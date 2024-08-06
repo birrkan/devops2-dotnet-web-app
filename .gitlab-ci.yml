@@ -15,7 +15,7 @@ variables:
   TF_VAR_db_password: "$DB_PASSWORD"
   TF_VAR_repository_read_write_access_arns: "[\"$REPOSITORY_READ_WRITE_ACCESS_ARNS\"]"
   DOCKER_DRIVER: overlay2
-  DOCKER_HOST: tcp://thedockerhost:2375/
+  DOCKER_HOST: unix:///var/run/docker.sock
 
 before_script:
   - echo "Fetching credentials from AWS Parameter Store"
@@ -28,8 +28,6 @@ before_script:
   - export ECS_TASK_FAMILY=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_task_family" --with-decryption --query "Parameter.Value" --output text)
 
   - export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
-  - echo "lets see whats going wrong"
-  - sleep 3000
 
 build:
   stage: build
