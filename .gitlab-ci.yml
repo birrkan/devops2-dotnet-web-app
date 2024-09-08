@@ -33,6 +33,7 @@ build:
   stage: build
   script:
     - echo "Building Docker image"
+    - cd DotNet-WebApp/
     - docker build -t $ECR_REPO_URL:$IMAGE_TAG .
     - docker tag $ECR_REPO_URL:$IMAGE_TAG $ECR_REPO_URL:latest
     - docker push $ECR_REPO_URL:$IMAGE_TAG
