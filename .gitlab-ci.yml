@@ -43,6 +43,7 @@ build:
 test:
   stage: test
   script:
+    - cd DotNet-WebApp/
     - echo "Running smoke tests"
     - docker run --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
 
