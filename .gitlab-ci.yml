@@ -36,6 +36,7 @@ build:
     - cd DotNet-WebApp/
     - docker build -t $ECR_REPO_URL:$IMAGE_TAG .
     - docker tag $ECR_REPO_URL:$IMAGE_TAG $ECR_REPO_URL:latest
+    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPO_URL
     - docker push $ECR_REPO_URL:$IMAGE_TAG
     - docker push $ECR_REPO_URL:latest
 
