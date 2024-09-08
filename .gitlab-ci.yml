@@ -43,13 +43,9 @@ build:
 test:
   stage: test
   script:
-    - pwd
-    - ls
-    - cd DotNet-WebApp/
-    - pwd
-    - ls
     - echo "Running smoke tests"
-    - docker run --rm -w /app/publish $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update --project DotNet-WebApp.csproj && dotnet test DotNet-WebApp.csproj"
+    - docker run --rm -w /app/publish $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
+
 
 
 deploy:
