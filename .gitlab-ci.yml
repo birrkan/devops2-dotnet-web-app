@@ -49,7 +49,7 @@ test:
     - pwd
     - ls
     - echo "Running smoke tests"
-    - docker run --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update --project DotNet-WebApp.csproj && dotnet test DotNet-WebApp.csproj"
+    - docker run --rm -w /app $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update --project DotNet-WebApp.csproj && dotnet test DotNet-WebApp.csproj"
 
 
 deploy:
