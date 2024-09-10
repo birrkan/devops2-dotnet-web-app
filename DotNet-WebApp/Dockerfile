@@ -27,7 +27,7 @@
 
 # ENTRYPOINT ["dotnet", "DotNet-WebApp.dll"]
 
-# Use the official .NET SDK image to build the app
+# build
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 COPY ["DotNet-WebApp.csproj", "./"]

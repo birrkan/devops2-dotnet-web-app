@@ -45,10 +45,11 @@ test:
   stage: test
   script:
     - echo "Pulling the built image"
+    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPO_URL
     - docker pull $ECR_REPO_URL:$IMAGE_TAG
     - echo "Running smoke tests on the image"
     - docker run --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
-    
+
 deploy:
   stage: deploy
   script:
