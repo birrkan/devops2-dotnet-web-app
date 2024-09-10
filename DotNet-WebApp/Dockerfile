@@ -14,7 +14,6 @@ WORKDIR /src
 COPY ["DotNet-WebApp.csproj", "./"]
 RUN dotnet restore "./DotNet-WebApp.csproj"
 COPY . .
-WORKDIR "/src/"
 RUN dotnet build "DotNet-WebApp.csproj" -c Release -o /app/build
 
 # Publishing the app
@@ -26,5 +25,4 @@ FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
 
-ENTRYPOINT ["dotnet", "ef", "database", "update", "--no-build"]
-CMD ["dotnet", "DotNet-WebApp.dll"]
+ENTRYPOINT ["dotnet", "DotNet-WebApp.dll"]
