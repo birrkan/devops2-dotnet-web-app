@@ -43,10 +43,12 @@ build:
 
 test:
   stage: test
-  image: mcr.microsoft.com/dotnet/sdk:8.0
-  services:
-    - docker:24.0.5-dind
   script:
+    - apt-get update && apt-get install -y wget
+    - wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh
+    - chmod +x dotnet-install.sh
+    - ./dotnet-install.sh --install-dir /usr/share/dotnet --version 8.0.100
+    - export PATH=$PATH:/usr/share/dotnet
     - echo "Running smoke tests"
     - docker run --rm -w /app/publish $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
 
