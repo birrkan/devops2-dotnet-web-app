@@ -44,15 +44,11 @@ build:
 test:
   stage: test
   script:
-    - apt-get update && apt-get install -y wget
-    - wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh
-    - chmod +x dotnet-install.sh
-    - ./dotnet-install.sh --install-dir /usr/share/dotnet --version 8.0.100
-    - export PATH=$PATH:/usr/share/dotnet
-    - echo "Running smoke tests"
-    - docker run --rm -w /app/publish $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
-
-
+    - echo "Pulling the built image"
+    - docker pull $ECR_REPO_URL:$IMAGE_TAG
+    - echo "Running smoke tests on the image"
+    - docker run --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
+    
 deploy:
   stage: deploy
   script:
