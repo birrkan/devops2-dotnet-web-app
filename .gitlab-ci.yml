@@ -48,7 +48,7 @@ test:
     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPO_URL
     - docker pull $ECR_REPO_URL:$IMAGE_TAG
     - echo "Running smoke tests on the image"
-    - docker run --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
+    - docker run -p 8080:5000 --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
 
 deploy:
   stage: deploy
