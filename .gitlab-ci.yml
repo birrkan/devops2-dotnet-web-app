@@ -18,6 +18,7 @@ variables:
   DOCKER_HOST: unix:///var/run/docker.sock
 
 before_script:
+  # credentials
   - echo "Fetching credentials from AWS Parameter Store"
   - export ECR_REPO_URL=$(aws ssm get-parameter --name "/myapp/dev/ecr/repo_url" --with-decryption --query "Parameter.Value" --output text)
   - export DB_INSTANCE_ADDRESS=$(aws ssm get-parameter --name "/myapp/dev/db/db_instance_address" --with-decryption --query "Parameter.Value" --output text)
@@ -26,7 +27,7 @@ before_script:
   - export ALB_DNS_NAME=$(aws ssm get-parameter --name "/myapp/dev/alb/alb_dns_name" --with-decryption --query "Parameter.Value" --output text)
   - export ECS_CLUSTER_NAME=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_cluster_name" --with-decryption --query "Parameter.Value" --output text)
   - export ECS_TASK_FAMILY=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_task_family" --with-decryption --query "Parameter.Value" --output text)
-
+  # database
   - export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
 
 build:
@@ -43,6 +44,8 @@ build:
 test:
   stage: test
   image: mcr.microsoft.com/dotnet/sdk:8.0
+  services:
+    - docker:24.0.5-dind
   script:
     - echo "Running smoke tests"
     - docker run --rm -w /app/publish $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
