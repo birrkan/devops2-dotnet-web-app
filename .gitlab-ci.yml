@@ -57,6 +57,7 @@ deploy:
   stage: deploy
   script:
     - echo "Deploying to ECS"
+    - apt-get update && apt-get install -y jq
     - NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
     - UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq --arg IMAGE "$ECR_REPO_URL:latest" '.taskDefinition | .containerDefinitions[0].image=$IMAGE | del(.status, .revision, .taskDefinitionArn, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
     - echo "$UPDATED_TASK_DEF" > updated-task-def.json
