@@ -58,6 +58,8 @@ deploy:
   image: alpine:3.15
   script:
     - apk add --no-cache jq
+    - apk add --no-cache python3 py3-pip
+    - pip install awscli
     - echo "Deploying to ECS"
     - NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
     - UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq --arg IMAGE "$ECR_REPO_URL:latest" '.taskDefinition | .containerDefinitions[0].image=$IMAGE | del(.status, .revision, .taskDefinitionArn, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
