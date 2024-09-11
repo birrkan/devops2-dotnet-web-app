@@ -61,6 +61,7 @@ deploy:
     - apk add --no-cache python3 py3-pip
     - pip install awscli
     - echo "Deploying to ECS"
+    - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
     - NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
     - UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq --arg IMAGE "$ECR_REPO_URL:latest" '.taskDefinition | .containerDefinitions[0].image=$IMAGE | del(.status, .revision, .taskDefinitionArn, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
     - echo "$UPDATED_TASK_DEF" > updated-task-def.json
