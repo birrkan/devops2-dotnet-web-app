@@ -29,7 +29,6 @@
 
 # build
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-RUN apt-get update && apt-get install -y curl
 
 WORKDIR /src
 COPY ["DotNet-WebApp.csproj", "./"]
