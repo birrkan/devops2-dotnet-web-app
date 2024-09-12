@@ -39,6 +39,8 @@ before_script:
   - export ALB_DNS_NAME=$(aws ssm get-parameter --name "/myapp/dev/alb/alb_dns_name" --with-decryption --query "Parameter.Value" --output text)
   - export ECS_CLUSTER_NAME=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_cluster_name" --with-decryption --query "Parameter.Value" --output text)
   - export ECS_TASK_FAMILY=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_task_family" --with-decryption --query "Parameter.Value" --output text)
+  - export EXECUTION_ROLE_ARN=$(aws ssm get-parameter --name "/myapp/dev/ecs/execution_role_arn" --with-decryption --query "Parameter.Value" --output text)
+
   # database
   - export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
 
@@ -72,7 +74,7 @@ deploy:
     - echo "Deploying to ECS"
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
     - NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
-    - UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq --arg IMAGE "$ECR_REPO_URL:latest" '.taskDefinition | .containerDefinitions[0].image=$IMAGE | del(.status, .revision, .taskDefinitionArn, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
+    - UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq --arg IMAGE "$ECR_REPO_URL:latest" --arg ROLE_ARN "$EXECUTION_ROLE_ARN" '.taskDefinition | .containerDefinitions[0].image=$IMAGE | .executionRoleArn=$ROLE_ARN | del(.status, .revision, .taskDefinitionArn, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
     - echo "$UPDATED_TASK_DEF" > updated-task-def.json
     - aws ecs register-task-definition --cli-input-json file://updated-task-def.json
     - aws ecs update-service --cluster $ECS_CLUSTER_NAME --service $ECS_SERVICE_NAME --force-new-deployment
