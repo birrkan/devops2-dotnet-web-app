@@ -30,6 +30,8 @@ before_script:
   # database
   - export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
 
+  - echo "ECS_TASK_FAMILY = $ECS_TASK_FAMILY"
+
 build:
   stage: build
   script:
