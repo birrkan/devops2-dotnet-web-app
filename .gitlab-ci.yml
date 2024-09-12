@@ -30,8 +30,6 @@ before_script:
   # database
   - export ConnectionStrings__DefaultConnection="Host=$DB_INSTANCE_ADDRESS;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD"
 
-  - echo "ECS_TASK_FAMILY = $ECS_TASK_FAMILY"
-
 build:
   stage: build
   script:
@@ -57,11 +55,15 @@ test:
 
 deploy:
   stage: deploy
-  image: alpine:3.15
-  script:
+  #image: alpine:3.15
+  before_script:
     - apk add --no-cache jq
     - apk add --no-cache python3 py3-pip
     - pip install awscli
+  script:
+    # - apk add --no-cache jq
+    # - apk add --no-cache python3 py3-pip
+    # - pip install awscli
     - echo "Deploying to ECS"
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
     - NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
