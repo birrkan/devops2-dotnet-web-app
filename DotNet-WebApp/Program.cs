@@ -15,7 +15,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // ########################
 
 
-builder.WebHost.UseUrls("http://0.0.0.0:5000"); ///////////////////////////////
+var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") ?? "http://0.0.0.0:5000";
+builder.WebHost.UseUrls(urls);
 
 var app = builder.Build();
 
