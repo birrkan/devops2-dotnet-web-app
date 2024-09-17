@@ -62,7 +62,7 @@ test:
     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPO_URL
     - docker pull $ECR_REPO_URL:$IMAGE_TAG
     - echo "Running smoke tests on the image"
-    - docker run -d --name dotnet_test_container -p 8080:5000 --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
+    - docker run -d --name dotnet_test_container -p 8080:80 --rm $ECR_REPO_URL:$IMAGE_TAG /bin/sh -c "dotnet ef database update && dotnet test"
     - sleep 10
     - docker exec dotnet_test_container sh -c "apt update && apt install curl -y && curl -I http://localhost:5000/ | grep 'HTTP/1.1 200 OK'" && echo "App is running successfully." || (echo "Test failed" && docker logs dotnet_test_container && exit 1)
     - docker stop dotnet_test_container
@@ -74,7 +74,7 @@ deploy:
     - echo "Deploying to ECS"
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
     - NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
-    - UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq --arg IMAGE "httpd:latest" --arg ROLE_ARN "$EXECUTION_ROLE_ARN" '.taskDefinition | .containerDefinitions[0].image=$IMAGE | .executionRoleArn=$ROLE_ARN | del(.status, .revision, .taskDefinitionArn, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
+    - UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq --arg IMAGE "$ECR_REPO_URL:$IMAGE_TAG" --arg ROLE_ARN "$EXECUTION_ROLE_ARN" '.taskDefinition | .containerDefinitions[0].image=$IMAGE | .executionRoleArn=$ROLE_ARN | del(.status, .revision, .taskDefinitionArn, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
     - echo "$UPDATED_TASK_DEF" > updated-task-def.json
     - NEW_TASK_DEF_ARN=$(aws ecs register-task-definition --cli-input-json file://updated-task-def.json | jq -r '.taskDefinition.taskDefinitionArn')
     - aws ecs update-service --cluster $ECS_CLUSTER_NAME --service $ECS_SERVICE_NAME --task-definition $NEW_TASK_DEF_ARN --desired-count 2
