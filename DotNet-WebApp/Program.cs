@@ -15,9 +15,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // ########################
 
 
-// var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS") ?? "http://0.0.0.0:5000";
-// builder.WebHost.UseUrls(urls);
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
