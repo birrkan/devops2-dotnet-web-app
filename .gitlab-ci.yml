@@ -69,7 +69,6 @@ test:
 
 deploy:
   stage: deploy
-  #image: alpine:3.15
   script:
     - echo "Deploying to ECS"
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
