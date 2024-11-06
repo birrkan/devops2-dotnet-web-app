@@ -41,6 +41,12 @@ before_script:
   - export ECS_TASK_FAMILY=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_task_family" --with-decryption --query "Parameter.Value" --output text || exit 1)
   - export EXECUTION_ROLE_ARN=$(aws ssm get-parameter --name "/myapp/dev/ecs/execution_role_arn" --with-decryption --query "Parameter.Value" --output text || exit 1)
 
+   # database connection string
+  - SECRET_STRING=$(aws secretsmanager get-secret-value --secret-id $DB_SECRET_ARN --query 'SecretString' --output text)
+  - DB_USERNAME=$(echo "$SECRET_STRING" | jq -r '.username')
+  - DB_PASSWORD=$(echo "$SECRET_STRING" | jq -r '.password')
+  - export CONNECTION_STRING="Host=$DB_INSTANCE_ADDRESS;Port=5432;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD;SSL Mode=Require;Trust Server Certificate=true;"
+
 
 build:
   stage: build
@@ -70,12 +76,7 @@ deploy:
   script:
     - echo "Deploying to ECS"
 
-    # database connection string
-    - SECRET_STRING=$(aws secretsmanager get-secret-value --secret-id $DB_SECRET_ARN --query 'SecretString' --output text)
-    - DB_USERNAME=$(echo "$SECRET_STRING" | jq -r '.username')
-    - DB_PASSWORD=$(echo "$SECRET_STRING" | jq -r '.password')
-    - export CONNECTION_STRING="Host=$DB_INSTANCE_ADDRESS;Port=5432;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD;SSL Mode=Require;Trust Server Certificate=true;"
-
+   
 
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
 
