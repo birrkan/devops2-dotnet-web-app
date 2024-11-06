@@ -70,6 +70,13 @@ deploy:
   script:
     - echo "Deploying to ECS"
 
+    # database connection string
+    - SECRET_STRING=$(aws secretsmanager get-secret-value --secret-id $DB_SECRET_ARN --query 'SecretString' --output text)
+    - DB_USERNAME=$(echo "$SECRET_STRING" | jq -r '.username')
+    - DB_PASSWORD=$(echo "$SECRET_STRING" | jq -r '.password')
+    - export CONNECTION_STRING="Host=$DB_INSTANCE_ADDRESS;Port=5432;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD;SSL Mode=Require;Trust Server Certificate=true;"
+
+
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
 
     - |
@@ -80,11 +87,11 @@ deploy:
         --arg ROLE_ARN "$EXECUTION_ROLE_ARN" \
         '
           .taskDefinition |
-          .containerDefinitions[0].image=$IMAGE |
-          .containerDefinitions[0].secrets = [ 
+          .containerDefinitions[0].image = $IMAGE |
+          .containerDefinitions[0].environment += [
             {
               "name": "ConnectionStrings__DefaultConnection",
-              "valueFrom": $SECRET_ARN
+              "value": $CONNECTION_STRING
             }
           ] |
           .executionRoleArn=$ROLE_ARN |
@@ -100,6 +107,7 @@ deploy:
         '
       )
 
+    - echo "Saving updated task definition to updated-task-def.json"
     - echo "$UPDATED_TASK_DEF" > updated-task-def.json
     - |
       NEW_TASK_DEF_ARN=$(aws ecs register-task-definition \
