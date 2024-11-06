@@ -82,12 +82,12 @@ deploy:
       NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
       UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq \
         --arg IMAGE "$ECR_REPO_URL:$IMAGE_TAG" \
-        --arg SECRET_ARN "$DB_SECRET_ARN" \
         --arg CONNECTION_STRING "$CONNECTION_STRING" \
         --arg ROLE_ARN "$EXECUTION_ROLE_ARN" \
         '
           .taskDefinition |
           .containerDefinitions[0].image = $IMAGE |
+          .containerDefinitions[0].secrets |= map(select(.name != "ConnectionStrings__DefaultConnection")) |
           .containerDefinitions[0].environment += [
             {
               "name": "ConnectionStrings__DefaultConnection",
