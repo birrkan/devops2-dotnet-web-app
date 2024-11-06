@@ -14,5 +14,9 @@ WORKDIR /app
 ENV ASPNETCORE_URLS=http://+:80
 
 COPY --from=build /app/publish .
+
+RUN dotnet tool install --global dotnet-ef
+ENV PATH="$PATH:/root/.dotnet/tools"
+
 EXPOSE 80
 ENTRYPOINT ["dotnet", "DotNet-WebApp.dll"]
