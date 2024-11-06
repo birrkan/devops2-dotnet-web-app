@@ -76,8 +76,6 @@ deploy:
   script:
     - echo "Deploying to ECS"
 
-   
-
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
 
     - |
@@ -85,6 +83,7 @@ deploy:
       UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq \
         --arg IMAGE "$ECR_REPO_URL:$IMAGE_TAG" \
         --arg SECRET_ARN "$DB_SECRET_ARN" \
+        --arg CONNECTION_STRING "$CONNECTION_STRING" \
         --arg ROLE_ARN "$EXECUTION_ROLE_ARN" \
         '
           .taskDefinition |
