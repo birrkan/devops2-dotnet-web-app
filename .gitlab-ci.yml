@@ -79,7 +79,13 @@ deploy:
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
 
     - |
+      echo "Describing task definition $ECS_TASK_FAMILY"
+      echo "AWS CLI Output:"
+      echo "$NEW_TASK_DEF"
       NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
+      echo "AWS CLI Output:"
+      echo "$NEW_TASK_DEF"
+
       UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq \
         --arg IMAGE "$ECR_REPO_URL:$IMAGE_TAG" \
         --arg CONNECTION_STRING "$CONNECTION_STRING" \
