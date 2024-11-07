@@ -75,7 +75,7 @@ deploy:
   stage: deploy
   script:
     - echo "Deploying to ECS"
-
+    - echo "ECS_TASK_FAMILY is set to $ECS_TASK_FAMILY"
     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
 
     - |
