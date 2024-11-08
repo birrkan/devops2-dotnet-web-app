@@ -124,5 +124,5 @@ deploy:
     - echo "Waiting for the new tasks to be running"
     - aws ecs wait services-stable --cluster "$ECS_CLUSTER_NAME" --services "$ECS_SERVICE_NAME"
 
-    - echo "Applying database migrations"
-    - docker run --rm -e "ConnectionStrings__DefaultConnection=$CONNECTION_STRING" "$ECR_REPO_URL:$IMAGE_TAG" dotnet ef database update
+    # - echo "Applying database migrations"
+    # - docker run --rm -e "ConnectionStrings__DefaultConnection=$CONNECTION_STRING" "$ECR_REPO_URL:$IMAGE_TAG" dotnet ef database update
