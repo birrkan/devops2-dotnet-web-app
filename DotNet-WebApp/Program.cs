@@ -1,9 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using DotNet_WebApp.Data;
-using Amazon;
-using Amazon.SecretsManager;
-using Amazon.SecretsManager.Model;
-using Newtonsoft.Json.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,20 +9,34 @@ builder.Services.AddControllersWithViews();
 builder.Configuration.AddEnvironmentVariables();
 
 // ###### DATABASE ########
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+// Checking if we should use In-Memory Database
+var useInMemoryDatabase = builder.Configuration.GetValue<bool>("UseInMemoryDatabase", false);
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(connectionString));
+if (useInMemoryDatabase)
+{
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseInMemoryDatabase("TestDb"));
+}
+else
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseNpgsql(connectionString));
+}
+
+// var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+// builder.Services.AddDbContext<ApplicationDbContext>(options =>
+//     options.UseNpgsql(connectionString));
 // ###### /DATABASE #######
-
-// Add services to the container.
-builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// Applying migrations conditionally
 var applyMigrations = builder.Configuration.GetValue<bool>("ApplyMigrations", true);
 
-if (applyMigrations)
+if (applyMigrations && !useInMemoryDatabase)
 {
     using (var scope = app.Services.CreateScope())
     {
