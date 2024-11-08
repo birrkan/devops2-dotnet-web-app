@@ -169,5 +169,6 @@ deploy-prod:
     ENV: "prod"
     DESIRED_COUNT: 2
   when: manual
+  needs: []
   only:
     - main
