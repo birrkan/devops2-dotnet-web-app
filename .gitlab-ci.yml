@@ -70,7 +70,6 @@ build-prod:
   extends: .build-template
   variables:
     ENV: "prod"
-  needs: []
   only:
     - main
 
@@ -99,7 +98,6 @@ test-prod:
   extends: .test-template
   variables:
     ENV: "prod"
-  needs: []
   only:
     - main
 
@@ -170,7 +168,6 @@ deploy-prod:
   variables:
     ENV: "prod"
     DESIRED_COUNT: 2
-  needs: []
   when: manual
   only:
     - main
