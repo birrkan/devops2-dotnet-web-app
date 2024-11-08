@@ -71,7 +71,6 @@ build-prod:
   variables:
     ENV: "prod"
   needs: []
-  when: manual
   only:
     - main
 
@@ -101,7 +100,6 @@ test-prod:
   variables:
     ENV: "prod"
   needs: []
-  when: manual
   only:
     - main
 
