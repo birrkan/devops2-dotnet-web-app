@@ -15,38 +15,6 @@ variables:
   DOCKER_DRIVER: overlay2
   DOCKER_HOST: unix:///var/run/docker.sock
 
-# before_script:
-#   # Check if AWS CLI is installed
-#   - if ! command -v aws &> /dev/null; then
-#       apk add --no-cache python3 py3-pip && pip install awscli;
-#     else
-#       echo "AWS CLI is already installed";
-#     fi
-#   # Check if jq is installed
-#   - if ! command -v jq &> /dev/null; then
-#       apk add --no-cache jq;
-#     else
-#       echo "jq is already installed";
-#     fi
-#   # credentials
-#   - echo "Fetching credentials from AWS Parameter Store"
-#   - export ECR_REPO_URL=$(aws ssm get-parameter --name "/myapp/dev/ecr/repo_url" --with-decryption --query "Parameter.Value" --output text || exit 1)
-#   - export DB_INSTANCE_ADDRESS=$(aws ssm get-parameter --name "/myapp/dev/db/db_instance_address" --with-decryption --query "Parameter.Value" --output text || exit 1)
-#   - export DB_SECRET_ARN=$(aws ssm get-parameter --name "/myapp/dev/db/secret_arn" --with-decryption --query "Parameter.Value" --output text || exit 1)
-#   - export ECS_CLUSTER_ARN=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_cluster_arn" --with-decryption --query "Parameter.Value" --output text || exit 1)
-#   - export ECS_SERVICE_NAME=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_service_name" --with-decryption --query "Parameter.Value" --output text || exit 1)
-#   - export ALB_DNS_NAME=$(aws ssm get-parameter --name "/myapp/dev/alb/alb_dns_name" --with-decryption --query "Parameter.Value" --output text || exit 1)
-#   - export ECS_CLUSTER_NAME=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_cluster_name" --with-decryption --query "Parameter.Value" --output text || exit 1)
-#   - export ECS_TASK_FAMILY=$(aws ssm get-parameter --name "/myapp/dev/ecs/ecs_task_family" --with-decryption --query "Parameter.Value" --output text || exit 1)
-#   - export EXECUTION_ROLE_ARN=$(aws ssm get-parameter --name "/myapp/dev/ecs/execution_role_arn" --with-decryption --query "Parameter.Value" --output text || exit 1)
-
-#    # database connection string
-#   - SECRET_STRING=$(aws secretsmanager get-secret-value --secret-id $DB_SECRET_ARN --query 'SecretString' --output text)
-#   - DB_USERNAME=$(echo "$SECRET_STRING" | jq -r '.username')
-#   - DB_PASSWORD=$(echo "$SECRET_STRING" | jq -r '.password')
-#   - export CONNECTION_STRING="Host=$DB_INSTANCE_ADDRESS;Port=5432;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD;SSL Mode=Require;Trust Server Certificate=true;"
-
-
 before_script:
   # Check if AWS CLI is installed
   - if ! command -v aws &> /dev/null; then
@@ -79,70 +47,6 @@ before_script:
   - export CONNECTION_STRING="Host=$DB_INSTANCE_ADDRESS;Port=5432;Database=$DB_NAME;Username=$DB_USERNAME;Password=$DB_PASSWORD;SSL Mode=Require;Trust Server Certificate=true;"
 
 
-# build:
-#   stage: build
-#   script:
-#     - echo "Building Docker image"
-#     - cd DotNet-WebApp/
-#     - docker build -t $ECR_REPO_URL:$IMAGE_TAG .
-#     - docker tag $ECR_REPO_URL:$IMAGE_TAG $ECR_REPO_URL:latest
-#     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPO_URL
-#     - docker push $ECR_REPO_URL:$IMAGE_TAG
-#     #- docker push $ECR_REPO_URL:latest
-
-
-# deploy:
-#   stage: deploy
-#   script:
-#     - echo "Deploying to ECS"
-#     - echo "ECS_TASK_FAMILY is set to $ECS_TASK_FAMILY"
-#     - if [ -z "$ECS_TASK_FAMILY" ]; then echo "ECS_TASK_FAMILY is not set"; exit 1; fi
-
-#     - |
-#       echo "Describing task definition $ECS_TASK_FAMILY"
-
-#       NEW_TASK_DEF=$(aws ecs describe-task-definition --task-definition $ECS_TASK_FAMILY)
-
-#       UPDATED_TASK_DEF=$(echo $NEW_TASK_DEF | jq \
-#         --arg IMAGE "$ECR_REPO_URL:$IMAGE_TAG" \
-#         --arg CONNECTION_STRING "$CONNECTION_STRING" \
-#         --arg ROLE_ARN "$EXECUTION_ROLE_ARN" \
-#         '
-#           .taskDefinition |
-#           .containerDefinitions[0].image = $IMAGE |
-#           .containerDefinitions[0].environment += [
-#             {
-#               "name": "ConnectionStrings__DefaultConnection",
-#               "value": $CONNECTION_STRING
-#             }
-#           ] |
-#           .executionRoleArn=$ROLE_ARN |
-#           del(
-#             .status,
-#             .revision,
-#             .taskDefinitionArn,
-#             .requiresAttributes,
-#             .compatibilities,
-#             .registeredAt,
-#             .registeredBy
-#           )
-#         '
-#       )
-
-#     - echo "Saving updated task definition to updated-task-def.json"
-#     - echo "$UPDATED_TASK_DEF" > updated-task-def.json
-#     - |
-#       NEW_TASK_DEF_ARN=$(aws ecs register-task-definition \
-#         --cli-input-json file://updated-task-def.json | jq -r '.taskDefinition.taskDefinitionArn')
-#       aws ecs update-service \
-#         --cluster $ECS_CLUSTER_NAME \
-#         --service $ECS_SERVICE_NAME \
-#         --task-definition $NEW_TASK_DEF_ARN \
-#         --desired-count 2
-
-#     - echo "Waiting for the new tasks to be running"
-#     - aws ecs wait services-stable --cluster "$ECS_CLUSTER_NAME" --services "$ECS_SERVICE_NAME"
-
 .build-template:
   stage: build
   script:
@@ -153,18 +57,6 @@ before_script:
     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPO_URL
     - docker push $ECR_REPO_URL:$IMAGE_TAG
     #- docker push $ECR_REPO_URL:latest
-
-# test:
-#   stage: test
-#   script:
-#     - echo "Pulling the built image"
-#     - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REPO_URL
-#     - docker pull $ECR_REPO_URL:$IMAGE_TAG
-#     - echo "Running smoke tests on the image"
-#     - docker run -d --name dotnet_test_container -p 80:80 --rm -e "UseInMemoryDatabase=true" -e "ApplyMigrations=false" $ECR_REPO_URL:$IMAGE_TAG
-#     - sleep 10
-#     - docker exec dotnet_test_container sh -c "apt update && apt install curl -y && curl -I http://localhost:80/ | grep 'HTTP/1.1 200 OK'" && echo "App is running successfully." || (echo "Test failed" && docker logs dotnet_test_container && exit 1)
-#     - docker stop dotnet_test_container
 
 build-dev:
   extends: .build-template
@@ -182,6 +74,7 @@ build-prod:
   when: manual
   only:
     - main
+
 
 .test-template:
   stage: test
@@ -211,6 +104,7 @@ test-prod:
   when: manual
   only:
     - main
+
 
 .deploy-template:
   stage: deploy
